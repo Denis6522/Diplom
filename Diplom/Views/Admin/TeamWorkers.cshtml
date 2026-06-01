@@ -1,0 +1,167 @@
+﻿@model List<Diplom.Models.Worker>
+@{
+    ViewData["Title"] = $"Рабочие бригады {ViewBag.TeamName}";
+}
+
+<style>
+    .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #9b59b6;
+    }
+
+    .table-container {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+
+        .table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            vertical-align: middle;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+    .btn {
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0 3px;
+    }
+
+    .btn-back {
+        background: #f8f9fa;
+        color: #495057;
+        border: 1px solid #dee2e6;
+        padding: 10px 20px;
+        border-radius: 5px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #7f8c8d;
+        font-size: 1.1rem;
+    }
+
+    .team-info {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        border-left: 4px solid #9b59b6;
+    }
+</style>
+
+<div class="container">
+    <div class="header">
+        <h1>Рабочие бригады "@ViewBag.TeamName"</h1>
+    </div>
+
+    <div class="team-info">
+        <h4>Информация о бригаде:</h4>
+        <p><strong>ID:</strong> @ViewBag.TeamId</p>
+        <p><strong>Название:</strong> @ViewBag.TeamName</p>
+        <p><strong>Количество рабочих:</strong> @Model.Count</p>
+    </div>
+
+    <div class="table-container">
+        @if (Model != null && Model.Any())
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>ФИО</th>
+                        <th>Должность</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var worker in Model)
+                    {
+                        <tr>
+                            <td>@worker.Id</td>
+                            <td>@worker.FullName</td>
+                            <td>@worker.Position</td>
+                            <td>
+                                <a href="@Url.Action("EditWorker", "Admin", new { id = worker.Id })"
+                                   class="btn btn-edit">
+                                    <i class="fas fa-edit"></i> Редактировать
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="no-data">
+                <i class="fas fa-users" style="font-size: 3rem; color: #bdc3c7; margin-bottom: 15px;"></i>
+                <p>В этой бригаде нет рабочих</p>
+            </div>
+        }
+    </div>
+
+    <div style="margin-top: 20px;">
+        <a href="@Url.Action("Teams", "Admin")" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Назад к списку бригад
+        </a>
+        <a href="@Url.Action("Workers", "Admin")" class="btn-back">
+            <i class="fas fa-users"></i> Все рабочие
+        </a>
+        <a href="@Url.Action("AddWorkerToTeam", "Admin", new { teamId = ViewBag.TeamId })" class="btn-back">
+            <i class="fas fa-plus"></i> Добавить рабочего
+        </a>
+    </div>
+</div>
+<script>
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadTeams(); // ждём загрузку бригад
+            loadData();       // затем загружаем рабочих
+    }
+</script>
+
+<!-- Подключение Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">

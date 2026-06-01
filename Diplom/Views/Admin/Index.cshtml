@@ -1,0 +1,415 @@
+﻿@{
+    ViewData["Title"] = "Администрирование";
+}
+
+<style>
+    body {
+        background: #f5f5f5;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+    }
+
+    .admin-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        border-left: 5px solid #6c757d;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        text-align: center;
+        border-top: 5px solid;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+    .card-icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+    }
+
+    .card-title {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+    }
+
+    .card-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: #2c3e50;
+    }
+
+    .card-actions {
+        margin-top: 15px;
+    }
+
+    .btn-admin {
+        padding: 8px 15px;
+        border-radius: 5px;
+        font-size: 0.9rem;
+        border: none;
+        cursor: pointer;
+        display: inline-block;
+        text-decoration: none;
+        color: white;
+        font-weight: 500;
+        transition: background 0.3s ease;
+    }
+
+    .btn-manage {
+        background: #3498db;
+    }
+
+        .btn-manage:hover {
+            background: #2980b9;
+        }
+
+    .btn-view {
+        background: #17a2b8;
+    }
+
+        .btn-view:hover {
+            background: #138496;
+        }
+
+    .management-section {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #6c757d;
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .action-btn {
+        padding: 12px;
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 500;
+        color: #495057;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+        transition: all 0.3s ease;
+    }
+
+        .action-btn:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+            transform: translateY(-2px);
+        }
+
+        .action-btn i {
+            margin-right: 8px;
+        }
+
+    .controls-container {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    .btn-back {
+        padding: 10px 20px;
+        background: #f8f9fa;
+        color: #495057;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.3s ease;
+    }
+
+        .btn-back:hover {
+            background: #e9ecef;
+            text-decoration: none;
+        }
+</style>
+
+<div class="admin-container">
+    <!-- ЗАГОЛОВОК -->
+    <div class="page-header">
+        <h1 class="page-title">Панель администратора</h1>
+        <p>Управление системой расчёта стоимости электромонтажных работ</p>
+    </div>
+
+    <!-- СТАТИСТИКА -->
+    <div class="dashboard-grid">
+        <!-- Расчеты -->
+        <div class="dashboard-card" style="border-top-color: #3498db;">
+            <div class="card-icon" style="color: #3498db;">
+                <i class="fas fa-calculator"></i>
+            </div>
+            <div class="card-title">Всего расчётов</div>
+            <div class="card-value">@Model.CalculationsCount</div>
+            <div class="card-actions">
+                <a href="@Url.Action("History", "Calculation")" class="btn-admin btn-view">
+                    Просмотреть
+                </a>
+            </div>
+        </div>
+
+        <!-- Клиенты -->
+        <div class="dashboard-card" style="border-top-color: #2ecc71;">
+            <div class="card-icon" style="color: #2ecc71;">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="card-title">Клиенты</div>
+            <div class="card-value">@Model.ClientsCount</div>
+            <div class="card-actions">
+                <a href="@Url.Action("Clients", "Admin")" class="btn-admin btn-manage">
+                    Управление
+                </a>
+            </div>
+        </div>
+
+        <!-- Бригады -->
+        <div class="dashboard-card" style="border-top-color: #9b59b6;">
+            <div class="card-icon" style="color: #9b59b6;">
+                <i class="fas fa-hard-hat"></i>
+            </div>
+            <div class="card-title">Бригады</div>
+            <div class="card-value">@Model.TeamsCount</div>
+            <div class="card-actions">
+                <a href="@Url.Action("Teams", "Admin")" class="btn-admin btn-manage">
+                    Управление
+                </a>
+            </div>
+        </div>
+
+
+        <!-- Рабочие -->
+        <div class="dashboard-card" style="border-top-color: #e67e22;">
+            <div class="card-icon" style="color: #e67e22;">
+                <i class="fas fa-hard-hat"></i>
+            </div>
+            <div class="card-title">Рабочие</div>
+            <div class="card-value">@Model.WorkersCount</div>
+            <div class="card-actions">
+                <a href="@Url.Action("Workers", "Admin")" class="btn-admin btn-manage">
+                    Управление
+                </a>
+            </div>
+        </div>
+
+        <!-- Типы работ -->
+        <div class="dashboard-card" style="border-top-color: #f39c12;">
+            <div class="card-icon" style="color: #f39c12;">
+                <i class="fas fa-tools"></i>
+            </div>
+            <div class="card-title">Типы работ</div>
+            <div class="card-value">@Model.WorkTypesCount</div>
+            <div class="card-actions">
+                <a href="@Url.Action("WorkTypes", "Admin")" class="btn-admin btn-manage">
+                    Управление
+                </a>
+            </div>
+        </div>
+
+        <!-- Типы местности -->
+        <div class="dashboard-card" style="border-top-color: #e74c3c;">
+            <div class="card-icon" style="color: #e74c3c;">
+                <i class="fas fa-mountain"></i>
+            </div>
+            <div class="card-title">Типы местности</div>
+            <div class="card-value">@Model.TerrainTypesCount</div>
+            <div class="card-actions">
+                <a href="@Url.Action("TerrainTypes", "Admin")" class="btn-admin btn-manage">
+                    Управление
+                </a>
+            </div>
+        </div>
+
+        <!-- Типы проводов -->
+        <div class="dashboard-card" style="border-top-color: #1abc9c;">
+            <div class="card-icon" style="color: #1abc9c;">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <div class="card-title">Типы проводов</div>
+            <div class="card-value">@Model.WireTypesCount</div>
+            <div class="card-actions">
+                <a href="@Url.Action("WireTypes", "Admin")" class="btn-admin btn-manage">
+                    Управление
+                </a>
+            </div>
+        </div>
+
+        <!-- Типы сечения -->
+        <div class="dashboard-card" style="border-top-color: #34495e;">
+            <div class="card-icon" style="color: #34495e;">
+                <i class="fas fa-ruler"></i>
+            </div>
+            <div class="card-title">Типы сечения</div>
+            <div class="card-value">@Model.SectionTypesCount</div>
+            <div class="card-actions">
+                <a href="@Url.Action("SectionTypes", "Admin")" class="btn-admin btn-manage">
+                    Управление
+                </a>
+            </div>
+        </div>
+
+        <!-- Типы опор -->
+        <div class="dashboard-card" style="border-top-color: #8e44ad;">
+            <div class="card-icon" style="color: #8e44ad;">
+                <i class="fas fa-industry"></i>
+            </div>
+            <div class="card-title">Типы опор</div>
+            <div class="card-value">@Model.SupportTypesCount</div>
+            <div class="card-actions">
+                <a href="@Url.Action("SupportTypes", "Admin")" class="btn-admin btn-manage">
+                    Управление
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- СИСТЕМНАЯ ИНФОРМАЦИЯ -->
+    <div class="management-section">
+        <h3 class="section-title">Системная информация</h3>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 6px;">
+            <p style="margin: 0 0 10px 0;">
+                <strong>Версия системы:</strong> 1.0.0
+            </p>
+            <p style="margin: 0 0 10px 0;">
+                <strong>Дата сборки:</strong> @DateTime.Now.ToString("dd.MM.yyyy")
+            </p>
+            <p style="margin: 0 0 10px 0;">
+                <strong>Статус базы данных:</strong>
+                <span id="dbStatus" style="color: #2ecc71;">✓ Активна</span>
+            </p>
+            <p style="margin: 0;">
+                <strong>Последнее обновление:</strong> @DateTime.Now.ToString("dd.MM.yyyy HH:mm")
+            </p>
+        </div>
+    </div>
+
+
+    <!-- КНОПКИ УПРАВЛЕНИЯ -->
+    <div class="controls-container">
+        <a href="@Url.Action("Index", "Calculation")" class="btn-back">
+            <i class="fas fa-arrow-left"></i> На главную
+        </a>
+        <a href="@Url.Action("History", "Calculation")" class="btn-back">
+            <i class="fas fa-history"></i> История расчётов
+        </a>
+        @* <a href="@Url.Action("GenerateReport", "Admin")" class="btn-back" onclick="generateReport()">
+            <i class="fas fa-chart-bar"></i> Создать отчёт
+        </a> *@
+    </div>
+</div>
+
+<script>
+    // ФУНКЦИИ УПРАВЛЕНИЯ
+    function generateReport() {
+        if (confirm('Создать отчёт по всем расчётам?')) {
+            // Здесь можно добавить AJAX запрос для генерации отчета
+            alert('Отчёт создан и сохранен в папке Reports/');
+        }
+    }
+
+    function backupData() {
+        if (confirm('Создать резервную копию данных?')) {
+            // AJAX запрос для создания бэкапа
+            fetch('/Admin/BackupData', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Резервная копия создана успешно');
+                } else {
+                    alert('Ошибка при создании резервной копии');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка при создании резервной копии');
+            });
+        }
+    }
+
+    // ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Админ-панель загружена');
+
+        // Проверка статуса базы данных
+        checkDatabaseStatus();
+    });
+
+    function checkDatabaseStatus() {
+        fetch('/CheckDatabase')
+            .then(response => response.json())
+            .then(data => {
+                const statusElement = document.getElementById('dbStatus');
+                if (data.connected) {
+                    statusElement.style.color = '#2ecc71';
+                    statusElement.textContent = '✓ Активна';
+                } else {
+                    statusElement.style.color = '#e74c3c';
+                    statusElement.textContent = '✗ Отключена';
+                }
+            })
+            .catch(error => {
+                console.error('Error checking database status:', error);
+                document.getElementById('dbStatus').textContent = '✗ Ошибка проверки';
+            });
+    }
+</script>
+
+<!-- Подключение Font Awesome для иконок -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">

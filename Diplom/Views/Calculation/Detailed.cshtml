@@ -1,0 +1,377 @@
+﻿@model Diplom.Models.Calculation
+@{
+    ViewData["Title"] = "Детальный расчёт стоимости работ";
+}
+
+<style>
+    body {
+        background: #f5f5f5;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+        margin: 0;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 3px solid #2ecc71;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #2c3e50;
+    }
+
+    .required {
+        color: red;
+    }
+
+    input, select, textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2ecc71;
+            box-shadow: 0 0 5px rgba(46, 204, 113, 0.3);
+        }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 -10px;
+    }
+
+    .col {
+        flex: 1;
+        min-width: 300px;
+        padding: 0 10px;
+    }
+
+    .button-group {
+        text-align: center;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+
+    .btn {
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        margin: 0 10px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-calculate {
+        background: #2ecc71;
+        color: white;
+    }
+
+        .btn-calculate:hover {
+            background: #27ae60;
+        }
+
+    .btn-back {
+        background: #95a5a6;
+        color: white;
+    }
+
+        .btn-back:hover {
+            background: #7f8c8d;
+        }
+
+    .info-box {
+        background: #f8f9fa;
+        border-left: 4px solid #3498db;
+        padding: 15px;
+        margin-top: 20px;
+        border-radius: 0 6px 6px 0;
+    }
+
+    .info-title {
+        color: #2c3e50;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .preview-result {
+        background: #e8f8f5;
+        border: 2px dashed #2ecc71;
+        padding: 20px;
+        text-align: center;
+        margin-top: 20px;
+        border-radius: 8px;
+        display: none;
+    }
+
+    .preview-cost {
+        font-size: 24px;
+        font-weight: bold;
+        color: #27ae60;
+    }
+
+    /* Стили для сообщений об ошибках */
+    .validation-summary {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+
+    .field-validation-error {
+        color: #dc3545;
+        font-size: 14px;
+        margin-top: 5px;
+        display: block;
+    }
+</style>
+
+<div class="container">
+    <h1>Детальный расчёт стоимости работ</h1>
+
+    <!-- Сообщения об ошибках -->
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="validation-summary">
+            <strong>Исправьте следующие ошибки:</strong>
+            <ul>
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@error.ErrorMessage</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <form method="post" asp-action="Detailed">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <div class="col">
+                <div class="form-group">
+                    <label>Тип работ <span class="required">*</span></label>
+                    <select name="WorkTypeId" required>
+                        <option value="">-- Выберите тип работ --</option>
+                        @if (ViewBag.WorkTypes != null)
+                        {
+                            foreach (var item in ViewBag.WorkTypes)
+                            {
+                                <option value="@item.Id" data-cost="@item.BaseCost">
+                                    @item.Name - @item.BaseCost.ToString("N0") руб.
+                                </option>
+                            }
+                        }
+                    </select>
+                    <span class="field-validation-error">@Html.ValidationMessageFor(m => m.WorkTypeId)</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Тип провода <span class="required">*</span></label>
+                    <select name="WireTypeId" required>
+                        <option value="">-- Выберите тип провода --</option>
+                        @if (ViewBag.WireTypes != null)
+                        {
+                            foreach (var item in ViewBag.WireTypes)
+                            {
+                                <option value="@item.Id" data-cost-per-meter="@item.CostPerMeter">
+                                    @item.Name - @item.CostPerMeter.ToString("N2") руб./м
+                                </option>
+                            }
+                        }
+                    </select>
+                    <span class="field-validation-error">@Html.ValidationMessageFor(m => m.WireTypeId)</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Тип местности <span class="required">*</span></label>
+                    <select name="TerrainTypeId" required>
+                        <option value="">-- Выберите тип местности --</option>
+                        @if (ViewBag.TerrainTypes != null)
+                        {
+                            foreach (var item in ViewBag.TerrainTypes)
+                            {
+                                <option value="@item.Id" data-work-cost="@item.WorkCost">
+                                    @item.Name - @item.WorkCost.ToString("N2") руб.
+                                </option>
+                            }
+                        }
+                    </select>
+                    <span class="field-validation-error">@Html.ValidationMessageFor(m => m.TerrainTypeId)</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Сечение провода <span class="required">*</span></label>
+                    <select name="SectionTypeId" required>
+                        <option value="">-- Выберите сечение провода --</option>
+                        @if (ViewBag.SectionTypes != null)
+                        {
+                            foreach (var item in ViewBag.SectionTypes)
+                            {
+                                <option value="@item.Id" data-additional-cost="@item.AdditionalCost">
+                                    @item.Name - @item.Description - @item.AdditionalCost руб./метр
+                                </option>
+                            }
+                        }
+                    </select>
+                    <span class="field-validation-error">@Html.ValidationMessageFor(m => m.SectionTypeId)</span>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="form-group">
+                    <label>Тип опор</label>
+                    <select name="SupportTypeId">
+                        <option value="">-- Не выбрано --</option>
+                        @if (ViewBag.SupportTypes != null)
+                        {
+                            foreach (var item in ViewBag.SupportTypes)
+                            {
+                                <option value="@item.Id" data-installation-cost="@item.InstallationCost">
+                                    @item.Name - @item.InstallationCost.ToString("N2") руб.
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Длина провода (м) <span class="required">*</span></label>
+                    <input type="number" name="WireLength" min="1" max="10000" required
+                           value="@(Model?.WireLength.ToString() ?? "100")">
+                    <span class="field-validation-error">@Html.ValidationMessageFor(m => m.WireLength)</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Клиент</label>
+                    <select name="ClientId">
+                        <option value="">-- Не выбрано --</option>
+                        @if (ViewBag.Clients != null)
+                        {
+                            foreach (var item in ViewBag.Clients)
+                            {
+                                <option value="@item.Id" selected="@(Model?.ClientId == item.Id)">
+                                    @item.FullName @(item.DiscountPercentage > 0 ? $"(-{item.DiscountPercentage}%)" : "")
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Бригада</label>
+                    <select name="TeamId">
+                        <option value="">-- Не выбрано --</option>
+                        @if (ViewBag.Teams != null)
+                        {
+                            foreach (var item in ViewBag.Teams)
+                            {
+                                <option value="@item.Id" data-worker-count="@item.WorkerCount">
+                                    @item.Name ( @item.WorkerCount чел. )
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Примечания</label>
+            <textarea name="Notes" rows="3" placeholder="Дополнительная информация...">@Model?.Notes</textarea>
+        </div>
+
+        <div id="previewResult" class="preview-result">
+            <div>Предварительная стоимость:</div>
+            <div class="preview-cost" id="previewCost">0 руб.</div>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-calculate">Рассчитать стоимость</button>
+            <a href="/Calculation" class="btn btn-back">Назад</a>
+        </div>
+    </form>
+
+    <div class="info-box">
+        <div class="info-title">О детальном расчёте</div>
+        <p>Детальный расчёт учитывает все параметры для максимально точного определения стоимости работ. Заполните все необходимые поля для получения точной сметы.</p>
+    </div>
+</div>
+
+<script>
+    function calculatePreview() {
+        // Получаем значения из формы
+        const workType = document.querySelector('[name="WorkTypeId"]').value;
+        const wireType = document.querySelector('[name="WireTypeId"]').value;
+        const terrainType = document.querySelector('[name="TerrainTypeId"]').value;
+        const wireLength = document.querySelector('[name="WireLength"]').value;
+        const sectionType = document.querySelector('[name="SectionTypeId"]').value;
+        const supportType = document.querySelector('[name="SupportTypeId"]').value;
+
+        // Валидация
+        if (!workType || !wireType || !terrainType || !wireLength) {
+            alert("Пожалуйста, заполните все обязательные поля (помеченные *)");
+            return;
+        }
+
+        if (wireLength < 1 || wireLength > 10000) {
+            alert("Длина провода должна быть от 1 до 10000 метров");
+            return;
+        }
+
+        // Примерные стоимости (в реальном приложении берутся из БД)
+        const workCost = 5000;
+        const wireCost = 150;
+        const terrainCost = 1000;
+        const sectionCost = sectionType ? 500 : 0;
+        const supportCost = supportType ? 2000 : 0;
+
+        // Расчёт
+        let totalCost = workCost + (wireCost * wireLength) + terrainCost + sectionCost + supportCost;
+
+        // Для детального расчёта добавляем коэффициент
+        totalCost = totalCost * 1.1;
+
+        // Форматируем стоимость
+        const formattedCost = totalCost.toLocaleString('ru-RU', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        // Показываем результат
+        document.getElementById('previewCost').textContent = formattedCost + ' руб.';
+        document.getElementById('previewResult').style.display = 'block';
+
+        // Прокручиваем к результату
+        document.getElementById('previewResult').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>

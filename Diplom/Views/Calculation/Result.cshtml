@@ -1,0 +1,464 @@
+﻿@model Diplom.Models.Calculation
+@{
+    ViewData["Title"] = "Результат расчёта";
+}
+
+<style>
+    /* ОСНОВНЫЕ СТИЛИ */
+    body {
+        background: #f5f5f5;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+    }
+
+    .page-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* ЗАГОЛОВОК */
+    .page-header {
+        text-align: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        border-left: 5px solid #2ecc71;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .page-subtitle {
+        color: #7f8c8d;
+        font-size: 1rem;
+        max-width: 600px;
+        margin: 0 auto;
+        line-height: 1.5;
+    }
+
+    /* ОСНОВНОЙ РЕЗУЛЬТАТ */
+    .result-container {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #2ecc71;
+    }
+
+    .result-title {
+        color: #2c3e50;
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+
+    .result-id {
+        background: #f8f9fa;
+        color: #495057;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 1px solid #dee2e6;
+    }
+
+    /* СТОИМОСТЬ */
+    .cost-container {
+        text-align: center;
+        padding: 30px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 10px;
+        margin-bottom: 30px;
+        border: 2px dashed #2ecc71;
+    }
+
+    .cost-label {
+        color: #7f8c8d;
+        font-size: 1.1rem;
+        margin-bottom: 10px;
+    }
+
+    .cost-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2ecc71;
+        margin-bottom: 5px;
+    }
+
+    .cost-type {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+    }
+
+    /* ДЕТАЛИ РАСЧЁТА */
+    .details-container {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+        border-top: 5px solid #3498db;
+    }
+
+    .details-title {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .detail-group {
+        margin-bottom: 15px;
+    }
+
+    .detail-label {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .detail-value {
+        color: #2c3e50;
+        font-weight: 500;
+        font-size: 1rem;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        border-left: 3px solid #3498db;
+    }
+
+    /* ИНФОРМАЦИЯ О РАСЧЁТЕ */
+    .info-container {
+        background: white;
+        border-radius: 10px;
+        padding: 25px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        border-top: 5px solid #f39c12;
+    }
+
+    .info-title {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .info-content {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid;
+    }
+
+        .info-box.primary {
+            border-left-color: #3498db;
+        }
+
+        .info-box.success {
+            border-left-color: #2ecc71;
+        }
+
+    .info-box-title {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 1rem;
+    }
+
+    /* КНОПКИ УПРАВЛЕНИЯ */
+    .controls-container {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #e9ecef;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 25px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: white;
+    }
+
+    .btn-back {
+        background: #f8f9fa;
+        color: #495057;
+        border: 1px solid #dee2e6;
+    }
+
+        .btn-back:hover {
+            background: #e9ecef;
+        }
+
+    .btn-print {
+        background: #3498db;
+    }
+
+        .btn-print:hover {
+            background: #2980b9;
+        }
+
+    .btn-save {
+        background: #2ecc71;
+    }
+
+        .btn-save:hover {
+            background: #27ae60;
+        }
+
+    .btn-history {
+        background: #9b59b6;
+    }
+
+        .btn-history:hover {
+            background: #8e44ad;
+        }
+
+    .btn-new {
+        background: #f39c12;
+    }
+
+        .btn-new:hover {
+            background: #d68910;
+        }
+
+    /* ПРИМЕЧАНИЯ */
+    .notes-container {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 20px;
+        border-left: 4px solid #f39c12;
+    }
+
+    .notes-title {
+        color: #f39c12;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+    }
+
+    .notes-content {
+        color: #495057;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        padding: 10px;
+        background: white;
+        border-radius: 6px;
+    }
+</style>
+
+<div class="page-container">
+    <!-- ЗАГОЛОВОК СТРАНИЦЫ -->
+    <div class="page-header">
+        <h1 class="page-title">Результат расчёта</h1>
+        <p class="page-subtitle">
+            Детализация выполненного расчёта стоимости электромонтажных работ.
+        </p>
+    </div>
+
+    <!-- РЕЗУЛЬТАТ -->
+    <div class="result-container">
+        <div class="result-header">
+            <div class="result-title">Расчёт стоимости работ</div>
+            <div class="result-id">ID: @Model.Id</div>
+        </div>
+
+        <!-- СТОИМОСТЬ -->
+        <div class="cost-container">
+            <div class="cost-label">Итоговая стоимость работ</div>
+            <div class="cost-value">@Model.TotalCost.ToString("N2") руб.</div>
+            <div class="cost-type">
+                @if (Model.CalculationType == "primary")
+                {
+                    <span>Первичный расчёт</span>
+                }
+                else
+                {
+                    <span>Детальный расчёт</span>
+                }
+                • @Model.CalculationDate.ToString("dd.MM.yyyy HH:mm")
+            </div>
+        </div>
+
+        <!-- ДЕТАЛИ РАСЧЁТА -->
+        <div class="details-container">
+            <h3 class="details-title">Параметры расчёта</h3>
+
+            <div class="details-grid">
+                <div class="detail-group">
+                    <div class="detail-label">Тип расчёта</div>
+                    <div class="detail-value">
+                        @if (Model.CalculationType == "primary")
+                        {
+                            <span>Первичный</span>
+                        }
+                        else
+                        {
+                            <span>Детальный</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="detail-group">
+                    <div class="detail-label">Дата расчёта</div>
+                    <div class="detail-value">@Model.CalculationDate.ToString("dd.MM.yyyy HH:mm")</div>
+                </div>
+
+                <div class="detail-group">
+                    <div class="detail-label">Тип работ</div>
+                    <div class="detail-value">@(Model.WorkType?.Name ?? "Не указано")</div>
+                </div>
+
+                <div class="detail-group">
+                    <div class="detail-label">Тип провода</div>
+                    <div class="detail-value">@(Model.WireType?.Name ?? "Не указано")</div>
+                </div>
+
+                <div class="detail-group">
+                    <div class="detail-label">Длина провода</div>
+                    <div class="detail-value">@Model.WireLength м</div>
+                </div>
+
+                <div class="detail-group">
+                    <div class="detail-label">Тип местности</div>
+                    <div class="detail-value">@(Model.TerrainType?.Name ?? "Не указано")</div>
+                </div>
+                                
+                <div class="detail-group">
+                    <div class="detail-label">Сечение провода</div>
+                    <div class="detail-value">@(Model.SectionType?.Name ?? "Не указано")</div>
+                </div>
+                
+                @* @if (Model.SupportTypeId.HasValue)
+                { *@
+                    <div class="detail-group">
+                        <div class="detail-label">Тип опор</div>
+                        <div class="detail-value">@(Model.SupportType?.Name ?? "Не указано")</div>
+                    </div>
+                @* } *@
+
+                
+                    <div class="detail-group">
+                        <div class="detail-label">Клиент</div>
+                        <div class="detail-value">@(Model.Client?.FullName ?? "Не указано")</div>
+                    </div>
+                
+
+                
+                    <div class="detail-group">
+                        <div class="detail-label">Бригада</div>
+                        <div class="detail-value">@(Model.Team?.Name ?? "Не указано")</div>
+                    </div>
+                
+            </div>
+        </div>
+
+        <!-- ПРИМЕЧАНИЯ -->
+        @if (!string.IsNullOrEmpty(Model.Notes))
+        {
+            <div class="notes-container">
+                <div class="notes-title">Примечания</div>
+                <div class="notes-content">@Model.Notes</div>
+            </div>
+        }
+
+        <!-- КНОПКИ УПРАВЛЕНИЯ -->
+        <div class="controls-container">
+            <a href="@Url.Action("Index", "Calculation")" class="btn btn-back">
+                На главную
+            </a>
+
+            <a href="@Url.Action("History", "Calculation")" class="btn btn-history">
+                К истории
+            </a>
+
+            <button class="btn btn-print" onclick="window.print()">
+                Печать
+            </button>
+                       
+        </div>
+    </div>
+       
+</div>
+
+<script>
+    // ФУНКЦИИ УПРАВЛЕНИЯ
+    function saveResult() {
+        const resultData = {
+            id: @Model.Id,
+            type: '@Model.CalculationType',
+            date: '@Model.CalculationDate.ToString("dd.MM.yyyy HH:mm")',
+            cost: @Model.TotalCost,
+            workType: '@(Model.WorkType?.Name ?? "Не указано")',
+            wireLength: @Model.WireLength
+        };
+
+        // Сохраняем в localStorage для быстрого доступа
+        localStorage.setItem('lastCalculation', JSON.stringify(resultData));
+
+        alert('Результат сохранён локально. ID расчёта: @Model.Id');
+    }
+
+    function printResult() {
+        window.print();
+    }
+
+    // ИНИЦИАЛИЗАЦИЯ
+    document.addEventListener('DOMContentLoaded', function() {
+        // Автоматически сохраняем результат при загрузке страницы
+        const shouldAutoSave = localStorage.getItem('autoSaveEnabled') === 'true';
+        if (shouldAutoSave) {
+            saveResult();
+        }
+
+        // Подсветка важной информации
+        const costElement = document.querySelector('.cost-value');
+        if (costElement) {
+            const cost = parseFloat(costElement.textContent);
+            if (cost > 100000) {
+                costElement.style.color = '#e74c3c'; // Красный для больших сумм
+            } else if (cost > 50000) {
+                costElement.style.color = '#f39c12'; // Оранжевый для средних сумм
+            }
+        }
+    });
+</script>
+
+<!-- Подключение Font Awesome для иконок -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
